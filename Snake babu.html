@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake &amp; Ladder: Python File Challenge</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .code-font { font-family: 'Fira Code', monospace; }
+    
+    .code-bg {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+    
+    .code-pattern {
+      background-image: 
+        repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(99, 102, 241, 0.03) 50px, rgba(99, 102, 241, 0.03) 51px),
+        repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(99, 102, 241, 0.03) 50px, rgba(99, 102, 241, 0.03) 51px);
+    }
+    
+    .board-cell {
+      transition: all 0.3s ease;
+    }
+    
+    .board-cell:hover {
+      transform: scale(1.05);
+      z-index: 10;
+    }
+    
+    .snake-cell {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+      border: 2px solid #ef4444;
+    }
+    
+    .ladder-cell {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      border: 2px solid #10b981;
+    }
+    
+    .normal-cell {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 1px solid #cbd5e1;
+    }
+    
+    .player-token {
+      animation: bounce 0.5s ease infinite alternate;
+    }
+    
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-3px); }
+    }
+    
+    @keyframes roll {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .rolling {
+      animation: roll 0.5s ease-in-out;
+    }
+    
+    .glow-green {
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+    }
+    
+    .glow-red {
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+    }
+    
+    .question-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      border: 1px solid #4f46e5;
+    }
+    
+    .modal-overlay {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto">
+  <div class="code-bg code-pattern min-h-full p-4 md:p-6"><!-- Header -->
+   <header class="text-center mb-4">
+    <div class="inline-flex items-center gap-3 bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-3 rounded-2xl shadow-2xl">
+     <svg class="w-8 h-8 text-yellow-400" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+     </svg>
+     <h1 id="game-title" class="text-xl md:text-2xl font-bold text-white code-font">Snake &amp; Ladder: Python File Challenge</h1>
+     <svg class="w-8 h-8 text-green-400" fill="currentColor" viewbox="0 0 24 24"><path d="M14.25 2.26l-.08-.04-.01.02C13.46 2.09 12.74 2 12 2 6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10c0-4.75-3.31-8.72-7.75-9.74zM19.41 9h-3.12c-.28-1.41-.76-2.73-1.4-3.89C16.97 5.85 18.66 7.22 19.41 9zM12 4.05c.91 1.23 1.61 2.63 2.02 4.11H9.98c.41-1.48 1.11-2.88 2.02-4.11zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.33 2h3.12c.28 1.41.76 2.73 1.4 3.89C7.03 19.15 5.34 17.78 4.59 16zm3.12-8H4.59C5.34 6.22 7.03 4.85 9.11 4.11 8.47 5.27 7.99 6.59 7.71 8zM12 19.95c-.91-1.23-1.61-2.63-2.02-4.11h4.04c-.41 1.48-1.11 2.88-2.02 4.11zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.55 5.89c.64-1.16 1.12-2.48 1.4-3.89h3.12c-.75 1.78-2.44 3.15-4.52 3.89zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z" />
+     </svg>
+    </div>
+   </header>
+   <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-4"><!-- Left Panel - Players & Dice -->
+    <div class="lg:w-64 space-y-4"><!-- Players Section -->
+     <div class="bg-slate-900/80 rounded-2xl p-4 border border-indigo-500/30">
+      <h2 class="text-lg font-bold text-indigo-400 mb-3 flex items-center gap-2">
+       <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+       </svg> Players</h2><!-- Player 1 -->
+      <div id="player1-card" class="bg-gradient-to-r from-blue-600/20 to-blue-500/10 rounded-xl p-3 mb-3 border-2 border-blue-500">
+       <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+         🔵
+        </div>
+        <div>
+         <p id="player1-name" class="font-semibold text-blue-400">Player 1</p>
+         <p class="text-xs text-slate-400">Position: <span id="player1-pos" class="text-blue-300 font-mono">1</span></p>
+        </div>
+       </div>
+      </div><!-- Player 2 -->
+      <div id="player2-card" class="bg-gradient-to-r from-orange-600/20 to-orange-500/10 rounded-xl p-3 border-2 border-transparent">
+       <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+         🟠
+        </div>
+        <div>
+         <p id="player2-name" class="font-semibold text-orange-400">Player 2</p>
+         <p class="text-xs text-slate-400">Position: <span id="player2-pos" class="text-orange-300 font-mono">1</span></p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Dice Section -->
+     <div class="bg-slate-900/80 rounded-2xl p-4 border border-indigo-500/30">
+      <h2 class="text-lg font-bold text-indigo-400 mb-3 flex items-center gap-2">
+       <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-9C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-9c-.83 0-1.5-.67-1.5-1.5S15.67 6 16.5 6s1.5.67 1.5 1.5S17.33 9 16.5 9z" />
+       </svg> Dice</h2>
+      <div class="flex flex-col items-center">
+       <div id="dice" class="w-20 h-20 bg-white rounded-2xl shadow-2xl flex items-center justify-center mb-3 cursor-pointer hover:scale-105 transition-transform border-4 border-indigo-400"><span id="dice-value" class="text-4xl font-bold text-indigo-600">🎲</span>
+       </div><button id="roll-btn" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-3 px-6 rounded-xl hover:from-indigo-500 hover:to-purple-500 transition-all shadow-lg hover:shadow-indigo-500/50"> Roll Dice </button>
+      </div>
+      <p id="turn-indicator" class="text-center mt-3 text-sm text-slate-300"><span class="text-blue-400 font-semibold">Player 1</span>'s turn</p>
+     </div><!-- Legend -->
+     <div class="bg-slate-900/80 rounded-2xl p-4 border border-indigo-500/30">
+      <h2 class="text-lg font-bold text-indigo-400 mb-3">Legend</h2>
+      <div class="space-y-2 text-sm">
+       <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded ladder-cell"></div><span class="text-green-400">Ladder - Answer to climb!</span>
+       </div>
+       <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded snake-cell"></div><span class="text-red-400">Snake - Answer to stay safe!</span>
+       </div>
+      </div>
+     </div><!-- New Game --> <button id="new-game-btn" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold py-3 px-6 rounded-xl hover:from-emerald-500 hover:to-teal-500 transition-all shadow-lg"> 🔄 New Game </button>
+    </div><!-- Game Board -->
+    <div class="flex-1">
+     <div class="bg-slate-900/80 rounded-2xl p-3 md:p-4 border border-indigo-500/30">
+      <div id="board" class="grid grid-cols-10 gap-1 md:gap-1.5 aspect-square max-w-2xl mx-auto"><!-- Board cells will be generated by JavaScript -->
+      </div>
+     </div>
+    </div><!-- Right Panel - Questions & Rules -->
+    <div class="lg:w-72 space-y-4"><!-- Game Rules -->
+     <div class="bg-slate-900/80 rounded-2xl p-4 border border-indigo-500/30">
+      <h2 class="text-lg font-bold text-indigo-400 mb-3 flex items-center gap-2">
+       <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+       </svg> Game Rules</h2>
+      <div class="space-y-3 text-sm text-slate-300">
+       <div class="flex gap-2"><span class="text-green-400">🪜</span>
+        <p><strong class="text-green-400">Ladder:</strong> Answer correctly to climb up!</p>
+       </div>
+       <div class="flex gap-2"><span class="text-red-400">🐍</span>
+        <p><strong class="text-red-400">Snake:</strong> Answer correctly to stay safe, wrong = slide down!</p>
+       </div>
+       <div class="flex gap-2"><span class="text-yellow-400">🎯</span>
+        <p><strong class="text-yellow-400">Goal:</strong> First to reach 100 wins!</p>
+       </div>
+      </div>
+     </div><!-- Question Preview -->
+     <div class="question-card rounded-2xl p-4">
+      <h2 class="text-lg font-bold text-purple-300 mb-3 flex items-center gap-2">
+       <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewbox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+       </svg> Question Topics</h2>
+      <div class="space-y-2">
+       <div class="flex items-center gap-2 text-sm text-slate-300"><span class="text-green-400">📂</span> File open() function
+       </div>
+       <div class="flex items-center gap-2 text-sm text-slate-300"><span class="text-blue-400">📝</span> File modes (r, w, a, r+)
+       </div>
+       <div class="flex items-center gap-2 text-sm text-slate-300"><span class="text-purple-400">📖</span> Read methods
+       </div>
+       <div class="flex items-center gap-2 text-sm text-slate-300"><span class="text-orange-400">✍️</span> Write methods
+       </div>
+       <div class="flex items-center gap-2 text-sm text-slate-300"><span class="text-pink-400">📊</span> CSV file handling
+       </div>
+      </div>
+     </div><!-- Python Icon -->
+     <div class="bg-gradient-to-br from-blue-500/20 to-yellow-500/20 rounded-2xl p-4 border border-blue-500/30 text-center">
+      <div class="text-6xl mb-2">
+       🐍
+      </div>
+      <p class="text-sm text-slate-300 code-font">Python File Handling</p>
+      <p class="text-xs text-slate-400 mt-1">Master file I/O operations!</p>
+     </div>
+    </div>
+   </div><!-- Question Modal -->
+   <div id="question-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 p-4">
+    <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-3xl p-6 max-w-lg w-full border-2 border-indigo-500 shadow-2xl">
+     <div class="flex items-center gap-3 mb-4">
+      <div id="modal-icon" class="w-12 h-12 rounded-full flex items-center justify-center text-2xl">
+       🪜
+      </div>
+      <div>
+       <h3 id="modal-title" class="text-xl font-bold text-white">Answer to Climb!</h3>
+       <p id="modal-subtitle" class="text-sm text-slate-400">Python File Handling Question</p>
+      </div>
+     </div>
+     <div class="bg-slate-800/50 rounded-xl p-4 mb-4">
+      <p id="question-text" class="text-white font-medium mb-4 code-font"></p>
+      <div id="options" class="space-y-2"><!-- Options will be generated -->
+      </div>
+     </div>
+     <div id="result-area" class="hidden mb-4 p-4 rounded-xl text-center">
+      <p id="result-text" class="font-bold text-lg"></p>
+      <p id="result-detail" class="text-sm mt-1"></p>
+     </div><button id="continue-btn" class="hidden w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-3 rounded-xl"> Continue </button>
+    </div>
+   </div><!-- Winner Modal -->
+   <div id="winner-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 p-4">
+    <div class="bg-gradient-to-br from-yellow-900 to-orange-950 rounded-3xl p-8 max-w-md w-full border-2 border-yellow-500 shadow-2xl text-center">
+     <div class="text-6xl mb-4">
+      🏆
+     </div>
+     <h2 class="text-3xl font-bold text-yellow-400 mb-2">Congratulations!</h2>
+     <p id="winner-text" class="text-xl text-white mb-6">Player 1 Wins!</p><button id="play-again-btn" class="w-full bg-gradient-to-r from-yellow-600 to-orange-600 text-white font-bold py-3 rounded-xl hover:from-yellow-500 hover:to-orange-500"> Play Again 🎮 </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      game_title: "Snake & Ladder: Python File Challenge",
+      player1_name: "Player 1",
+      player2_name: "Player 2",
+      background_color: "#1a1a2e",
+      accent_color: "#6366f1",
+      text_color: "#e2e8f0",
+      success_color: "#10b981",
+      danger_color: "#ef4444"
+    };
+
+    // Game state
+    let currentPlayer = 1;
+    let player1Position = 1;
+    let player2Position = 1;
+    let isRolling = false;
+    let pendingMove = null;
+
+    // Snakes and Ladders configuration
+    const snakes = {
+      99: 54,
+      95: 72,
+      87: 24,
+      62: 19,
+      54: 34,
+      17: 7
+    };
+
+    const ladders = {
+      4: 25,
+      13: 46,
+      27: 73,
+      42: 63,
+      50: 69,
+      57: 96
+    };
+
+    // Questions database
+    const questions = [
+      {
+        question: "What is the purpose of open() function?",
+        options: ["A) Delete a file", "B) Create or open a file", "C) Print a file", "D) Rename a file"],
+        answer: 1
+      },
+      {
+        question: "What does 'w' mode do?",
+        options: ["A) Read only", "B) Write and overwrite existing content", "C) Append content", "D) Delete file permanently"],
+        answer: 1
+      },
+      {
+        question: "What does 'a' mode stand for?",
+        options: ["A) Add at beginning", "B) Append at end", "C) Access", "D) Allow read"],
+        answer: 1
+      },
+      {
+        question: "What does 'w+' mode do?",
+        options: ["A) Read only", "B) Write only", "C) Write and Read (overwrites file)", "D) Append and Read"],
+        answer: 2
+      },
+      {
+        question: "Which mode allows reading and writing without deleting content?",
+        options: ["A) r+", "B) w", "C) a", "D) x"],
+        answer: 0
+      },
+      {
+        question: "Which method reads the entire file content?",
+        options: ["A) read()", "B) readline()", "C) write()", "D) append()"],
+        answer: 0
+      },
+      {
+        question: "Which method reads one line at a time?",
+        options: ["A) read()", "B) readline()", "C) readfile()", "D) line()"],
+        answer: 1
+      },
+      {
+        question: "Which method writes data into a file?",
+        options: ["A) put()", "B) add()", "C) write()", "D) insert()"],
+        answer: 2
+      },
+      {
+        question: "Which file type stores data separated by commas?",
+        options: ["A) .txt", "B) .csv", "C) .doc", "D) .exe"],
+        answer: 1
+      },
+      {
+        question: "What happens if you open a file in 'w' mode when it already exists?",
+        options: ["A) Error", "B) Content deleted", "C) File locked", "D) Nothing happens"],
+        answer: 1
+      }
+    ];
+
+    // Initialize board
+    function createBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      
+      for (let row = 9; row >= 0; row--) {
+        const isEvenRow = row % 2 === 1;
+        for (let col = 0; col < 10; col++) {
+          const actualCol = isEvenRow ? 9 - col : col;
+          const cellNum = row * 10 + actualCol + 1;
+          
+          const cell = document.createElement('div');
+          cell.id = `cell-${cellNum}`;
+          cell.className = 'board-cell rounded-lg flex flex-col items-center justify-center relative text-xs md:text-sm font-bold';
+          
+          // Determine cell type
+          if (Object.keys(snakes).includes(cellNum.toString())) {
+            cell.classList.add('snake-cell');
+            cell.innerHTML = `
+              <span class="text-slate-700">${cellNum}</span>
+              <span class="text-red-500 text-xs">🐍→${snakes[cellNum]}</span>
+            `;
+          } else if (Object.keys(ladders).includes(cellNum.toString())) {
+            cell.classList.add('ladder-cell');
+            cell.innerHTML = `
+              <span class="text-slate-700">${cellNum}</span>
+              <span class="text-green-600 text-xs">🪜→${ladders[cellNum]}</span>
+            `;
+          } else if (cellNum === 100) {
+            cell.classList.add('normal-cell');
+            cell.classList.add('bg-gradient-to-br', 'from-yellow-200', 'to-amber-300');
+            cell.innerHTML = `<span class="text-amber-700">🏆</span><span class="text-amber-800 text-xs">${cellNum}</span>`;
+          } else if (cellNum === 1) {
+            cell.classList.add('normal-cell');
+            cell.classList.add('bg-gradient-to-br', 'from-cyan-200', 'to-blue-300');
+            cell.innerHTML = `<span class="text-blue-700">🚀</span><span class="text-blue-800 text-xs">${cellNum}</span>`;
+          } else {
+            cell.classList.add('normal-cell');
+            cell.innerHTML = `<span class="text-slate-600">${cellNum}</span>`;
+          }
+          
+          board.appendChild(cell);
+        }
+      }
+      
+      updatePlayerTokens();
+    }
+
+    function updatePlayerTokens() {
+      // Remove existing tokens
+      document.querySelectorAll('.player-token').forEach(t => t.remove());
+      
+      // Add player 1 token
+      const cell1 = document.getElementById(`cell-${player1Position}`);
+      if (cell1) {
+        const token1 = document.createElement('div');
+        token1.className = 'player-token absolute -top-1 -left-1 w-5 h-5 md:w-6 md:h-6 bg-blue-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-xs';
+        token1.textContent = '1';
+        token1.style.color = 'white';
+        cell1.appendChild(token1);
+      }
+      
+      // Add player 2 token
+      const cell2 = document.getElementById(`cell-${player2Position}`);
+      if (cell2) {
+        const token2 = document.createElement('div');
+        token2.className = 'player-token absolute -bottom-1 -right-1 w-5 h-5 md:w-6 md:h-6 bg-orange-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-xs';
+        token2.textContent = '2';
+        token2.style.color = 'white';
+        cell2.appendChild(token2);
+      }
+      
+      // Update position displays
+      document.getElementById('player1-pos').textContent = player1Position;
+      document.getElementById('player2-pos').textContent = player2Position;
+    }
+
+    function rollDice() {
+      if (isRolling) return;
+      isRolling = true;
+      
+      const dice = document.getElementById('dice');
+      const diceValue = document.getElementById('dice-value');
+      
+      dice.classList.add('rolling');
+      
+      let rollCount = 0;
+      const rollInterval = setInterval(() => {
+        const randomValue = Math.floor(Math.random() * 6) + 1;
+        diceValue.textContent = getDiceFace(randomValue);
+        rollCount++;
+        
+        if (rollCount >= 10) {
+          clearInterval(rollInterval);
+          dice.classList.remove('rolling');
+          
+          const finalValue = Math.floor(Math.random() * 6) + 1;
+          diceValue.textContent = getDiceFace(finalValue);
+          
+          movePlayer(finalValue);
+        }
+      }, 100);
+    }
+
+    function getDiceFace(value) {
+      const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      return faces[value - 1];
+    }
+
+    function movePlayer(steps) {
+      const currentPos = currentPlayer === 1 ? player1Position : player2Position;
+      let newPos = currentPos + steps;
+      
+      if (newPos > 100) {
+        newPos = currentPos;
+        isRolling = false;
+        switchPlayer();
+        return;
+      }
+      
+      // Animate movement
+      animateMovement(currentPos, newPos, () => {
+        if (currentPlayer === 1) {
+          player1Position = newPos;
+        } else {
+          player2Position = newPos;
+        }
+        updatePlayerTokens();
+        
+        // Check for win
+        if (newPos === 100) {
+          showWinner();
+          return;
+        }
+        
+        // Check for snake or ladder
+        if (snakes[newPos]) {
+          pendingMove = { type: 'snake', from: newPos, to: snakes[newPos] };
+          showQuestion('snake');
+        } else if (ladders[newPos]) {
+          pendingMove = { type: 'ladder', from: newPos, to: ladders[newPos] };
+          showQuestion('ladder');
+        } else {
+          isRolling = false;
+          switchPlayer();
+        }
+      });
+    }
+
+    function animateMovement(from, to, callback) {
+      let current = from;
+      const step = from < to ? 1 : -1;
+      
+      const interval = setInterval(() => {
+        current += step;
+        if (currentPlayer === 1) {
+          player1Position = current;
+        } else {
+          player2Position = current;
+        }
+        updatePlayerTokens();
+        
+        if (current === to) {
+          clearInterval(interval);
+          callback();
+        }
+      }, 150);
+    }
+
+    function showQuestion(type) {
+      const modal = document.getElementById('question-modal');
+      const modalIcon = document.getElementById('modal-icon');
+      const modalTitle = document.getElementById('modal-title');
+      const questionText = document.getElementById('question-text');
+      const optionsContainer = document.getElementById('options');
+      const resultArea = document.getElementById('result-area');
+      const continueBtn = document.getElementById('continue-btn');
+      
+      // Reset state
+      resultArea.classList.add('hidden');
+      continueBtn.classList.add('hidden');
+      
+      // Set modal appearance based on type
+      if (type === 'snake') {
+        modalIcon.className = 'w-12 h-12 rounded-full flex items-center justify-center text-2xl bg-red-500/20';
+        modalIcon.textContent = '🐍';
+        modalTitle.textContent = 'Answer to Stay Safe!';
+        modalTitle.className = 'text-xl font-bold text-red-400';
+      } else {
+        modalIcon.className = 'w-12 h-12 rounded-full flex items-center justify-center text-2xl bg-green-500/20';
+        modalIcon.textContent = '🪜';
+        modalTitle.textContent = 'Answer to Climb!';
+        modalTitle.className = 'text-xl font-bold text-green-400';
+      }
+      
+      // Select random question
+      const question = questions[Math.floor(Math.random() * questions.length)];
+      questionText.textContent = question.question;
+      
+      // Create options
+      optionsContainer.innerHTML = '';
+      question.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-3 rounded-lg bg-slate-700/50 hover:bg-slate-600/50 text-white transition-all border border-slate-600 hover:border-indigo-400';
+        btn.textContent = option;
+        btn.onclick = () => checkAnswer(index, question.answer, type);
+        optionsContainer.appendChild(btn);
+      });
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function checkAnswer(selected, correct, type) {
+      const optionsContainer = document.getElementById('options');
+      const resultArea = document.getElementById('result-area');
+      const resultText = document.getElementById('result-text');
+      const resultDetail = document.getElementById('result-detail');
+      const continueBtn = document.getElementById('continue-btn');
+      
+      // Disable all options
+      const buttons = optionsContainer.querySelectorAll('button');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === correct) {
+          btn.classList.add('bg-green-600/50', 'border-green-500');
+        }
+        if (idx === selected && selected !== correct) {
+          btn.classList.add('bg-red-600/50', 'border-red-500');
+        }
+      });
+      
+      const isCorrect = selected === correct;
+      
+      resultArea.classList.remove('hidden');
+      
+      if (type === 'ladder') {
+        if (isCorrect) {
+          resultArea.className = 'mb-4 p-4 rounded-xl text-center bg-green-500/20 border border-green-500';
+          resultText.textContent = '✅ Correct! Climbing up!';
+          resultText.className = 'font-bold text-lg text-green-400';
+          resultDetail.textContent = `Moving from ${pendingMove.from} to ${pendingMove.to}`;
+          resultDetail.className = 'text-sm mt-1 text-green-300';
+        } else {
+          resultArea.className = 'mb-4 p-4 rounded-xl text-center bg-yellow-500/20 border border-yellow-500';
+          resultText.textContent = '❌ Wrong! Staying here.';
+          resultText.className = 'font-bold text-lg text-yellow-400';
+          resultDetail.textContent = `You stay at position ${pendingMove.from}`;
+          resultDetail.className = 'text-sm mt-1 text-yellow-300';
+        }
+      } else { // snake
+        if (isCorrect) {
+          resultArea.className = 'mb-4 p-4 rounded-xl text-center bg-green-500/20 border border-green-500';
+          resultText.textContent = '✅ Correct! You\'re safe!';
+          resultText.className = 'font-bold text-lg text-green-400';
+          resultDetail.textContent = `You stay at position ${pendingMove.from}`;
+          resultDetail.className = 'text-sm mt-1 text-green-300';
+        } else {
+          resultArea.className = 'mb-4 p-4 rounded-xl text-center bg-red-500/20 border border-red-500';
+          resultText.textContent = '❌ Wrong! Sliding down!';
+          resultText.className = 'font-bold text-lg text-red-400';
+          resultDetail.textContent = `Moving from ${pendingMove.from} to ${pendingMove.to}`;
+          resultDetail.className = 'text-sm mt-1 text-red-300';
+        }
+      }
+      
+      continueBtn.classList.remove('hidden');
+      continueBtn.onclick = () => {
+        finishQuestion(isCorrect, type);
+      };
+    }
+
+    function finishQuestion(isCorrect, type) {
+      const modal = document.getElementById('question-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      
+      let shouldMove = false;
+      if (type === 'ladder' && isCorrect) {
+        shouldMove = true;
+      } else if (type === 'snake' && !isCorrect) {
+        shouldMove = true;
+      }
+      
+      if (shouldMove && pendingMove) {
+        animateMovement(pendingMove.from, pendingMove.to, () => {
+          if (currentPlayer === 1) {
+            player1Position = pendingMove.to;
+          } else {
+            player2Position = pendingMove.to;
+          }
+          updatePlayerTokens();
+          pendingMove = null;
+          isRolling = false;
+          switchPlayer();
+        });
+      } else {
+        pendingMove = null;
+        isRolling = false;
+        switchPlayer();
+      }
+    }
+
+    function switchPlayer() {
+      currentPlayer = currentPlayer === 1 ? 2 : 1;
+      updateTurnIndicator();
+      updatePlayerCards();
+    }
+
+    function updateTurnIndicator() {
+      const indicator = document.getElementById('turn-indicator');
+      const config = window.elementSdk?.config || defaultConfig;
+      const name = currentPlayer === 1 ? 
+        (config.player1_name || defaultConfig.player1_name) : 
+        (config.player2_name || defaultConfig.player2_name);
+      const color = currentPlayer === 1 ? 'text-blue-400' : 'text-orange-400';
+      indicator.innerHTML = `<span class="${color} font-semibold">${name}</span>'s turn`;
+    }
+
+    function updatePlayerCards() {
+      const card1 = document.getElementById('player1-card');
+      const card2 = document.getElementById('player2-card');
+      
+      if (currentPlayer === 1) {
+        card1.classList.add('border-blue-500');
+        card1.classList.remove('border-transparent');
+        card2.classList.remove('border-orange-500');
+        card2.classList.add('border-transparent');
+      } else {
+        card2.classList.add('border-orange-500');
+        card2.classList.remove('border-transparent');
+        card1.classList.remove('border-blue-500');
+        card1.classList.add('border-transparent');
+      }
+    }
+
+    function showWinner() {
+      const modal = document.getElementById('winner-modal');
+      const winnerText = document.getElementById('winner-text');
+      const config = window.elementSdk?.config || defaultConfig;
+      const name = currentPlayer === 1 ? 
+        (config.player1_name || defaultConfig.player1_name) : 
+        (config.player2_name || defaultConfig.player2_name);
+      winnerText.textContent = `${name} Wins!`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      isRolling = false;
+    }
+
+    function resetGame() {
+      currentPlayer = 1;
+      player1Position = 1;
+      player2Position = 1;
+      isRolling = false;
+      pendingMove = null;
+      
+      document.getElementById('dice-value').textContent = '🎲';
+      document.getElementById('winner-modal').classList.add('hidden');
+      document.getElementById('winner-modal').classList.remove('flex');
+      
+      createBoard();
+      updateTurnIndicator();
+      updatePlayerCards();
+    }
+
+    // Element SDK integration
+    async function onConfigChange(config) {
+      document.getElementById('game-title').textContent = config.game_title || defaultConfig.game_title;
+      document.getElementById('player1-name').textContent = config.player1_name || defaultConfig.player1_name;
+      document.getElementById('player2-name').textContent = config.player2_name || defaultConfig.player2_name;
+      updateTurnIndicator();
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              config.accent_color = value;
+              window.elementSdk.setConfig({ accent_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.success_color || defaultConfig.success_color,
+            set: (value) => {
+              config.success_color = value;
+              window.elementSdk.setConfig({ success_color: value });
+            }
+          },
+          {
+            get: () => config.danger_color || defaultConfig.danger_color,
+            set: (value) => {
+              config.danger_color = value;
+              window.elementSdk.setConfig({ danger_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["game_title", config.game_title || defaultConfig.game_title],
+        ["player1_name", config.player1_name || defaultConfig.player1_name],
+        ["player2_name", config.player2_name || defaultConfig.player2_name]
+      ]);
+    }
+
+    // Initialize
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Event listeners
+    document.getElementById('roll-btn').addEventListener('click', rollDice);
+    document.getElementById('dice').addEventListener('click', rollDice);
+    document.getElementById('new-game-btn').addEventListener('click', resetGame);
+    document.getElementById('play-again-btn').addEventListener('click', resetGame);
+
+    // Initialize game
+    createBoard();
+    updateTurnIndicator();
+    updatePlayerCards();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d061b5d7210a858',t:'MTc3MTUwNzcwMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
